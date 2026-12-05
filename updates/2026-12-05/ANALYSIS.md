@@ -2,7 +2,7 @@
 
 The upgraded system again experienced a resume/display failure. Evidence was saved before reboot in [failure-620.73.04/](failure-620.73.04/README.txt). The loaded kernel module was **620.73.04**, while installed `nvidia-open-dkms` and `nvidia-utils` packages were **620.85.02-1**. Following reboot, sysfs confirmed **620.85.02** loaded on **7.3.6-arch1-2**.
 
-The captured failure therefore does not demonstrate a failure of 620.85.02. Its source still lacks our explicit early absent-sink activation guard and rejected-commit cleanup, motivating an updated experimental patch. No hardware test result for that patch has been reported. Installation commands were supplied to the reporter; their execution and a patched-module reboot have not been independently confirmed. A version string alone cannot distinguish patched from stock modules.
+The captured failure therefore does not demonstrate a failure of 620.85.02. Its source still lacks our explicit early absent-sink activation guard and rejected-commit cleanup, motivating an updated experimental patch. The tester later confirmed that the patch worked when suspending with the monitor on and resuming with it powered off. Without the patch, the same sequence reproduced the no-display problem. See the [hardware results](../../REPORT.md#what-was-tested). A version string alone cannot distinguish patched from stock modules.
 
 ## Captured failure
 
@@ -65,7 +65,7 @@ The checkout contains nine changed source files, with 449 insertions and 34 dele
 
 This is a port of the earlier experimental fix, not the finished upstream redesign discussed after October testing. It still uses a two-second reprobe delay and conservative failed-state retention until a later blocking hardware-flip completion without timeout or teardown. Nonblocking-only/no-flip recovery can retain resources longer, and repeated failures can retain multiple states. A monitor that remains logically connected while AUX/link training fails is outside the presence guard's guarantee.
 
-The October two-cycle success applies only to 615.71.09. The December patch has build and host-test evidence, but no real GPU validation yet. Required next checks: monitor-on resume, repeated monitor-off resume, monitor power-on minutes later, power changes near resume completion, and separate s2idle/deep runs. Keep other settings fixed and capture full journals. Check the `RESUME-FIX` runtime marker to confirm the patched path executed; the version number alone is insufficient.
+The October two-cycle log applies only to 615.71.09. The December port has a separate reported hardware pass for the monitor-off resume sequence. Useful follow-up checks include monitor-on resume, repeated monitor-off resume, monitor power-on minutes later, power changes near resume completion, and separate s2idle/deep runs. Keep other settings fixed and capture full journals. Check the `RESUME-FIX` runtime marker to confirm the patched path executed; the version number alone is insufficient.
 
 For upstream discussion, separate topology-aware restoration/presence validation from generic rejected-commit event/resource handling. Prefer an explicit resume-readiness boundary over relying on a delay, and a bounded recovery/lifetime policy over indefinite resource retention. Those are design recommendations; they are not implemented by this port.
 

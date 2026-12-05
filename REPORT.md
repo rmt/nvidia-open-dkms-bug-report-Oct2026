@@ -1,162 +1,55 @@
-# 615.71.09: resume activates an absent DisplayPort sink, followed by notifier stall and GSP RPC timeouts (RTX 2070, Arch Linux)
+# Report: NVIDIA DisplayPort doesn't come back after suspend
 
-Prepared 2026-10-09. This is a report draft and experimental patch bundle, not an upstream-approved fix.
+On the affected machine, Linux can wake from suspend but leave the DisplayPort output stuck. Turning the monitor back on doesn't restore the picture, and a reboot was needed in the detailed failure. SSH worked during some earlier failures, so a black screen doesn't necessarily mean the whole machine is dead.
 
-Update 2026-12-05: [new failure capture and updated patch analysis](updates/2026-12-05/ANALYSIS.md). The new capture ran 620.73.04 on 7.3.6 with s2idle; a port to official 620.85.02 builds and passes host tests, but has no recorded hardware test yet. The evidence and timings below remain the October investigation, not results from the new driver.
+## How to reproduce it
 
-## Summary
+1. Start with the DisplayPort monitor powered on and working.
+2. Suspend the PC, then turn the monitor off while the PC is asleep.
+3. Wake the PC with the monitor still off.
+4. Turn the monitor back on. The picture should return without a reboot. Without the patch, it can stay black.
 
-On Arch Linux with NVIDIA open kernel modules 615.71.09, resuming from suspend-to-RAM can leave the DisplayPort monitor dark and the display stack unable to recover. Rebooting was required. Powering the monitor off before resuming reproduced the problem during investigation; earlier suspend/resume attempts sometimes worked.
+The key condition is that the driver sees the external DisplayPort monitor as disconnected during resume. This is not the same as idle blanking (DPMS). Some monitors still report a connection when asleep or powered off; this fix doesn't cover a monitor that reports itself present but fails link training.
 
-Added driver diagnostics show a successful connection query reporting no connected DP displays, including the previously connected monitor. Nevertheless, the framebuffer-console restore attempts to activate that display. The display core notifier does not complete normally, the existing driver synthesizes completion after three seconds, and subsequent DP packet RPCs to GSP time out. Xid 119 and then Xid 154 follow. A later display-core cleanup stalls with GET behind PUT.
+The test machine runs Arch Linux with a GeForce RTX 2070 and an LG UltraGear monitor connected by DisplayPort. The detailed October tests used NVIDIA open kernel modules **615.71.09**, kernel **7.2.9-arch1-1**, and `deep` sleep. NVIDIA DRM modesetting and fbdev were enabled. The desktop was Mango/Wayland, but a local service switched to TTY2 before suspend, and the failing restore was in the framebuffer console path. See [the captured configuration](environment.txt) for more details.
 
-An experimental patch rejects activation of an absent external DP sink during SET_MODE validation, including test-only requests, and always schedules connector reprobe after resume. On the first patched hardware test boot, two monitor-off resumes completed, and the monitor was detected and restored when powered on later. Neither cycle logged the previous NVIDIA failures.
+## What the logs show
 
-This strongly supports stale activation of an absent sink as a trigger. It does not establish the underlying firmware defect or prove long-term reliability.
+In the [October failure](logs/failure-diagnostics.log), the connection query succeeds and reports no DisplayPort monitor (`detected_plugged=0`, `previous_plugged=1`). The driver initializes with no active display heads, but the console restore then tries to activate the old output anyway. The display engine doesn't signal completion. After three seconds the existing driver fallback treats the update as complete, and subsequent DisplayPort commands to the GPU System Processor (GSP) time out. The log shows `Xid 119`, then `Xid 154`, and a later display cleanup also gets stuck. An earlier resume with the monitor connected in the [same boot](logs/failure-kernel.log) completed normally.
 
-## Environment
+That points to restoring a stale display configuration as the trigger on this machine. It doesn't tell us why the firmware or display engine stalled internally. The patch avoids the trigger; it doesn't reset a stuck GPU or change the timeout behavior.
 
-| Component | Observed configuration |
+The [December capture](updates/2026-12-05/ANALYSIS.md) showed similar GSP timeouts and hung display work on kernel **7.3.6-arch1-2** with `s2idle`. The loaded driver was **620.73.04**, even though **620.85.02** packages were already installed. That capture lacks the October connection tracing, so it doesn't prove the same internal sequence or show a failure of 620.85.02. The later patched/unpatched hardware comparison is a separate test.
+
+## What each patch does
+
+### October series: 615.71.09
+
+- [0001: Resume diagnostics](patches/0001-resume-diagnostics.patch) logs device resume, framebuffer-console restore, early DisplayPort packet calls, and slow waits for the display engine to signal completion. It marks when the existing timeout fallback kicks in, so a wait returning isn't mistaken for a successful hardware update. It helps locate the stall but doesn't fix it.
+- [0002: DisplayPort resume diagnostics](patches/0002-dp-resume-diagnostics.patch) adds logs for connection detection, hotplug events, link setup, and display updates. It shows the important mismatch: the driver detects that the monitor is gone, then tries to restore its old display mode. It adds tracing, not a behavior change.
+- [0003: DisplayPort resume fix](patches/0003-dp-resume-fix.patch) stops the stale activation, schedules a connector recheck, and cleans up if a disconnect happens midway through a modeset. The details are below.
+- [Complete debug-and-fix patch](patches/complete-debug-and-fix.patch) is the same three changes in one file, not an extra patch. Apply it **or** apply 0001–0003 in order. See [build and rollback instructions](PATCHES.md).
+
+### December standalone patch: 620.85.02
+
+[The 620.85.02 patch](updates/2026-12-05/patch-620.85.02/dp-resume-620.85.02.patch) ports the functional changes to [NVIDIA's official 620.85.02 source](https://github.com/NVIDIA/open-gpu-kernel-modules/tree/620.85.02). It keeps the newer driver's unplugged-detach handling and drops the verbose October tracing, keeping a few short messages to confirm the fix is active. It doesn't need any October patches. See [build and rollback instructions](updates/2026-12-05/patch-620.85.02/README.txt).
+
+### How the functional changes help
+
+1. **Don't enable an output that isn't there.** Before validating or programming a mode (`SET_MODE`), the driver rejects activation of an absent external DisplayPort monitor. This runs for test-only requests as well as real commits, so a monitor that's already absent can be rejected before Linux swaps its display state. Disabling an output still works. Internal panels and explicitly forced single-stream connections are exempt; multi-stream (MST) outputs need both the upstream link and the downstream display to be present.
+2. **Check the connectors after resume.** The driver marks connectors for rechecking and schedules a reprobe after two seconds, also on desktop GPUs. That lets Linux refresh its connector state instead of relying on the pre-suspend layout. When the monitor powers on later, normal hotplug handling can restore it. The delay isn't a guarantee that every display is ready.
+3. **Handle a disconnect between the check and the commit.** If the driver rejects a modeset after Linux has already swapped its software state, there won't be a hardware flip to finish it. The patch cleans up only the rejected commit, completes its events in order behind earlier flips, and releases only the vertical-blank references it acquired. It keeps the old scanout buffers alive and forces a full modeset on recovery so the next update doesn't assume hardware matches the software state.
+4. **Give back unused fence slots.** A rejected commit may already have reserved a hardware semaphore slot to wait for a rendering fence. The patch cancels the reservation safely even if the fence has already signaled, and prevents a late callback from writing into a slot that another commit has reused.
+
+## What was tested
+
+| Driver | Hardware result |
 |---|---|
-| OS | Arch Linux, x86_64 |
-| Kernel used for the detailed failing and successful captures | `7.2.9-arch1-1`, stock Arch stable kernel, PREEMPT_DYNAMIC |
-| Driver/module package | `nvidia-open-dkms 615.71.09-1` |
-| NVIDIA userspace | `nvidia-utils 615.71.09-1` |
-| GPU | GeForce RTX 2070 / TU106, PCI `0000:01:00.0`, ID `10de:1f02` |
-| Additional display controller | Intel UHD Graphics 630, ID `8086:3e98`; affected DP path is on NVIDIA |
-| Desktop | Mango / Wayland, `mangowm 0.17.5-1`; console restoration is implicated, not only compositor rendering |
-| Monitor | EDID product name `LG ULTRAGEAR`; exact retail model still to be supplied |
-| Driver connector | NVKMS `DP-4`, display ID `0x2000`, API head 0 / hardware head 3 (`0x8`) |
-| Connected DRM connector when inspected | `card1-DP-3`; DRM/NVKMS numbering differs and does not identify the physical socket order |
-| Restored link | Four lanes, `rate_10mhz=810` (8.1 Gbit/s per lane) |
-| Sleep mode | `deep`; `/sys/power/mem_sleep` reports `s2idle [deep]` |
-| NVIDIA DRM | `modeset=Y`, `fbdev=Y` |
-| systemd | `262-1` |
+| **620.85.02** | The latest patch worked when suspending with the monitor on and resuming with it powered off. Without the patch, the same sequence reproduced the no-display problem. This is the latest result reported by the tester, after the port and build notes were written. |
+| **615.71.09** | Two patched monitor-off resumes completed. The logs show the guard rejecting the old activation and the monitor coming back after power-on, roughly 30 and 23 seconds after resume. Neither cycle logged the earlier GSP timeouts or Xid errors. See [patched diagnostics](logs/patched-diagnostics.log) and [timeline](logs/patched-timeline.log). |
 
-Loaded NVIDIA parameters inspected after the patched tests:
+Both versions built successfully for their target kernels. The [test notes](TESTS.md) and [December build and test results](updates/2026-12-05/ANALYSIS.md#updated-patch-and-validation) cover the presence check, flip/event ordering, and semaphore cancellation. The October hardware logs show early rejection, not the later disconnect race. The post-rejection cleanup was tested with host-side regression tests; the monitor-off hardware result does not prove that the race handling works on real hardware.
 
-```text
-UseKernelSuspendNotifiers: 1
-PreserveVideoMemoryAllocations: 2
-DynamicPowerManagement: 3
-EnableGpuFirmware: 0
-EnableGpuFirmwareLogs: 2
-TemporaryFilePath: "/var/tmp"
-```
+These are experimental patches, not an upstream fix. The exact regression boundary and behavior on the same-version proprietary driver are unknown. Other GPUs, multi-monitor setups, and monitors that still report a connection while powered off need separate testing. The recovery path can hold old scanout resources until a later blocking commit completes a hardware flip without timing out, or until device teardown. Repeated failures or recovery without such a flip can keep those resources around longer than intended.
 
-The recorded `EnableGpuFirmware=0` value must not be described as proof that GSP is disabled: the failing open-driver capture explicitly contains GSP RPC timeouts.
-
-`nvidia-suspend.service` and `nvidia-resume.service` are disabled. `suspend-chvt.service` switches to TTY2, waits one second, and is ordered `Before=systemd-suspend.service`. Its completion precedes both patched suspends. The effective suspend environment is `SYSTEMD_SLEEP_FREEZE_USER_SESSIONS=true`; a local override supersedes the vendor no-freeze setting, and the successful test journal explicitly records freezing/thawing `user.slice`.
-
-Earlier boots included an LTS kernel, which complicates informal comparisons. The detailed before/after captures discussed here both use 7.2.9. Failures began after a driver/kernel upgrade, but a controlled previous-driver comparison has not been performed, so the exact regression boundary is not established. The same-version proprietary kernel driver has not been tested; this is not confirmed to be open-driver-specific.
-
-## Reproduction and expected behavior
-
-1. Boot the affected open-driver/kernel combination with the DP monitor working.
-2. Suspend to RAM; the configured service switches away from Mango to TTY2 before suspend.
-3. Power the monitor off before resuming, leaving it off throughout resume. The precise timing of power-off relative to suspend entry was not separately recorded.
-4. Resume using the normal wake mechanism. Repeat cycles if necessary; a failure was observed after preceding successful cycles.
-5. Turn the monitor on later.
-
-Expected: the machine resumes while the sink is absent, without programming an unavailable output or blocking GPU/display operations. A later monitor power-on/hotplug should restore the display on the same connection without rebooting.
-
-Actual before the fix: the monitor remains dark and GPU/display operations fail to recover. SSH worked during some earlier occurrences. During the detailed failure, SSH authentication and PAM session opening were logged, but no useful shell was obtained before reboot. This is not proof of complete kernel or network failure.
-
-The trigger is physical monitor power-off during system resume, not merely DPMS blanking on an otherwise awake machine. Driver-observed unplugged state is confirmed in this capture; other deep-sleep monitors can retain HPD and need separate investigation.
-
-## Detailed failing capture
-
-Boot ID: `2b12cbef0d064432a5ee0617b0c4ca6d`, 2026-10-08, approximately 23:02–23:06 CEST. This boot contains diagnostic instrumentation but not the experimental fix. It first contains a successful monitor-connected resume and then the failing absent-monitor resume.
-
-Times below are kernel monotonic journal timestamps; suspend affects the relationship to wall-clock time.
-
-| Timestamp | Observation |
-|---|---|
-| 134.411 s | Earlier control resume detects DP-4 present. |
-| 134.493–134.505 s | Active head mask `0x8` restored; notifier wait returns after 12 ms. DP packet calls succeed. |
-| 181.282 s | Failing resume: DP-4 `detected_plugged=0`, `previous_plugged=1`. The connection query succeeded and returned an empty mask. |
-| 181.286–181.291 s | Device initialization with `active_heads=0x0` completes its core wait in 4 ms. |
-| 181.304 s | Cached console restoration nonetheless submits a core update with `active_heads=0x8`, PUT `0x688`. |
-| 184.304 s | Notifier still incomplete after 3000 ms; GET equals PUT `0x688`. Existing synthetic-completion fallback executes. |
-| Following packet calls | DP packet types `0x87` and `0x07`, control `0x730288`, return timeout status `0x65`. Xid 119 reports GSP RPC timeout. |
-| 202.861 s | Xid 154 changes recovery action to PF FLR. |
-| 205.867, 235.867, 265.867 s | Cleanup notifier remains stalled: GET `0x6b8`, PUT `0x778`; logs at 3, 33 and 63 seconds. |
-
-The synthetic-completion behavior predates these changes. It was instrumented, not introduced or corrected by the patch. A “core wait returned” message alone must not be interpreted as successful hardware completion if the preceding fallback ran.
-
-Evidence: [failure diagnostics](logs/failure-diagnostics.log), [full failing kernel journal](logs/failure-kernel.log). The first GPU failure visible in this sequence is the incomplete core notifier; the later GSP packet timeouts may be consequences rather than the original cause.
-
-## Experimental change
-
-See [patch explanation and application instructions](PATCHES.md). The bundle includes two diagnostic patches and a separate functional patch, plus a complete diff against the reporter's original 615.71.09 source archive.
-
-The functional patch:
-
-- Checks every proposed active DPLib display, including cloned outputs, before SET_MODE hardware validation/programming. An absent external SST sink is rejected unless deliberately forced connected. Internal panels are exempt; MST requires upstream presence and an actual plugged downstream device. Cached EDID is not a presence exemption. Inactive/detach requests remain permitted.
-- Applies the check to test-only SET_MODE as well as commit, so an already absent sink is rejected before DRM state swap. Standalone offline mode-feasibility queries remain separate.
-- Unfreezes fbdev normally and dirties/reprobes connectors after every modeset-device resume, using delayed hotplug work. Later power-on uses normal HPD recovery.
-- Handles a disconnect between validation and commit: resolves only that rejected transaction's events in submission order, balances acquired vblank references, retains old scanout state, and forces full hardware configuration on a subsequent recovery update.
-- Reclaims rejected input-fence semaphore reservations under a callback lock. Reference-counted callback data prevents freeing while a callback is outstanding, and canceled callbacks cannot write to a reused semaphore slot.
-
-This is intentionally an experimental review patch. The event/semaphore recovery code is defensive hardening beyond the particular console restore demonstrated in the hardware tests. AI tools assisted with investigation, implementation, independent source review, host tests, and drafting; the reporter performed the hardware tests.
-
-## Latest hardware results
-
-Patched boot ID: `fd88fa51009147b482c58b0f96878976`, 2026-10-09. Reporter confirms resume now works with the monitor powered off. The journal independently confirms two absent-sink resumes followed by successful monitor hotplug and modeset.
-
-| Observation | Cycle 1 | Cycle 2 |
-|---|---|---|
-| PM suspend entry, monotonic | 71.963 s | 189.131 s |
-| DP-4 detected absent, monotonic | 74.210 s | 191.533 s |
-| Guard rejects stale activation | 74.224 s | 191.547 s |
-| PM suspend exit, wall clock | 09:14:34 CEST | 09:16:46 CEST |
-| Resume reprobe marker | Present | Present |
-| Delayed reprobe, monotonic | ~76.261 s | ~193.573 s |
-| Later HPD reports DP-4 present, wall clock | 09:15:04 CEST | 09:17:09 CEST |
-| Delay from suspend exit to HPD | ~30 seconds | ~23 seconds |
-| Restoring active-head core wait | 30 ms | 27 ms |
-| Restored link | Four lanes / 8.1 Gbit/s | Four lanes / 8.1 Gbit/s |
-| DP packet types `0x87` and `0x07` | Status `0x0` | Status `0x0` |
-
-Representative guard output:
-
-```text
-DP activation refused: absent external sink; connector=DP-4 display=0x2000 dpy=0x2000 api_head=0 hw_heads=0x8 mst=0
-RESUME-DIAG: framebuffer console restore complete
-RESUME-FIX: scheduling connector reprobe and hotplug
-PM: suspend exit
-```
-
-The captured patched boot contains no Xid 119/154, GSP RPC timeout, synthetic notifier completion, or flip-event timeout. Systemd completes both suspend units successfully. USB controller reinitialization, slow SATA-link responses, and a workqueue-deprecation warning remain; no evidence here establishes them as the NVIDIA failure's cause. The first suspend unit also shows a delay before `user.slice` thawing, so successful GPU restoration does not imply every resume component was instantaneous.
-
-Evidence: [patched diagnostics](logs/patched-diagnostics.log), [wall-clock timeline](logs/patched-timeline.log), [full patched kernel journal](logs/patched-kernel.log), [suspend services](logs/patched-suspend-services.log).
-
-## Verification and limitations
-
-Full module compilation against 7.2.9 headers passed. Host tests cover the actual compiled DP presence helper, extracted flip/event recovery functions under ASan/UBSan in two DRM reference API variants, and extracted semaphore callback/cancellation functions. Results and reproduction instructions are in [TESTS.md](TESTS.md).
-
-The two hardware tests exercised the early validation rejection, not a disconnect after validation/state swap. The defensive event and semaphore paths are host-tested and source-reviewed, not hardware-proven. The successful boot contains no `DP-RESUME:` post-swap recovery markers.
-
-Not established yet: diagnostic-free reliability; repeated long-duration monitor-off cycles; a deliberately induced validation/commit race; multi-monitor/cloning behavior; MST, internal-panel/DDS/forced-connection compatibility; HPD-high deep sleep; other GPUs; or the same-version proprietary driver. Diagnostic logging adds overhead and may affect timing. Old failed atomic-state references are conservatively kept until a later blocking commit with a queued hardware flip completes without timeout, or device teardown; repeated failures/nonblocking-only recovery can retain resources longer than desirable.
-
-## Related reports and maintainer questions
-
-Related issues are contextual evidence, not identified duplicates. See [RELATED.md](RELATED.md) for verified links and distinctions, especially [PR #1359: unplugged DP detach bookkeeping](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1359), [issue #1371: DPMS wake deadlock](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1371), and [issue #1361: blocking commit flip-timeout regression](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1361).
-
-Questions for NVIDIA:
-
-1. Should a proposed active SET_MODE be rejected when DP discovery has completed successfully with no sink, before console restoration programs the display head?
-2. Is the incomplete core notifier followed by packet RPC timeouts consistent with a known GSP/display-engine problem when an absent sink is activated?
-3. Is the proposed presence policy compatible with intended forced/headless, MST, internal-panel, and mux behavior? Would a narrower upstream change be preferable?
-4. What is the intended handling of a modeset rejected after DRM state swap, including event completion, scanout resource lifetime and semaphore reservation cleanup?
-5. Could the nearby unplugged-detach changes discussed in PR #1359 interact with this resume path? That PR has not been applied or tested here.
-
-## Before posting
-
-- Supply the exact LG monitor model, active mode/refresh rate, cable/adapter topology, and monitor deep-sleep setting. EDID capabilities alone do not establish the active test mode.
-- Confirm the historical pre-upgrade driver/kernel versions if making a precise regression claim.
-- Attach a reviewed `nvidia-bug-report.log.gz` if requested; it is not included or claimed to have been captured during the failure. Generate it after a failure only if GPU queries remain usable; they may hang.
-- Review the included raw kernel/service logs and build paths for hostnames, identifiers and other personal information before uploading.
-- Prefer the NVIDIA Linux forum unless open-driver-only behavior can be established; the GitHub issue forms explicitly request a same-version proprietary-driver comparison.
-
-Nothing has been submitted publicly by preparing this bundle.
+See [related NVIDIA issues](RELATED.md) for similar symptoms that may have different causes. For upstream review, the main questions are where resume should validate connector presence, why the display engine stalls when the old output is restored, and how the driver should recover when a commit is rejected after the software state has changed.

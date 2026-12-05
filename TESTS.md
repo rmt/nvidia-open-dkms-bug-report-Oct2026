@@ -1,6 +1,6 @@
 # Verification results and test instructions
 
-December 2026: the [620.85.02 bundle](updates/2026-12-05/patch-620.85.02/README.txt) includes updated source-extracting tests and passing logs, plus a successful five-module build for 7.3.6-arch1-2. No hardware outcome for that port has been reported. The checks and hardware results below describe the October 615.71.09 patch.
+December 2026: the [620.85.02 bundle](updates/2026-12-05/patch-620.85.02/README.txt) includes updated source-extracting tests and passing logs, plus a successful five-module build for 7.3.6-arch1-2. The port also passed the reported monitor-off resume comparison; see [hardware results](REPORT.md#what-was-tested). The checks and hardware results below describe the October 615.71.09 patch.
 
 ## Compile and source checks
 
