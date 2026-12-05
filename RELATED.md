@@ -1,6 +1,24 @@
 # Related tickets and posts
 
-Links and report bodies checked on 2026-10-09. These are user/maintainer reports, not proof that the same defect affects this system. Summaries are deliberately limited to the relevant comparison.
+Last checked 2026-12-05. These reports help compare symptoms and driver paths, but none independently confirms the exact monitor-off trigger or tests this repo's fix.
+
+## Closest additional reports
+
+| Report | What matches, and what doesn't |
+|---|---|
+| [NVIDIA issue #1637 — S3 resume stuck in `EvoCheckNotifier`](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1637) | Open. RTX 3060 Ti, 620.73.04, NixOS/Xorg, dual-cable tiled DisplayPort monitor. Black screen, lost display notification, and a stuck core-channel wait during framebuffer-console restore. No Xid or GSP timeout was logged; the report doesn't establish an absent sink. |
+| [NVIDIA forum #387776 — S3 resume stalls in the framebuffer-console DP/GSP path](https://forums.developer.nvidia.com/t/387776) | RTX 4080 on Arch with 615.78.08: three DP monitors stay black and the resume task stalls in console restore and GSP polling. An RTX 2070 SUPER user reports similar symptoms. No controlled monitor-power comparison. |
+| [NVIDIA issue #1271 — Xid 119 then Xid 154 after S3 resume](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1271) | Open. Same Xid sequence and no signal, but on 610.43.03 with a kernel oops in `nvEvoDisableVblankSemControl`. No monitor-off trigger was documented. |
+| [NVIDIA forum #389789 — DP reconnect wedges GSP](https://forums.developer.nvidia.com/t/389789) and [NVIDIA issue #1392 — DP power cycling hangs KWin](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1392) | The forum reports Xid 119/154 on a TITAN RTX and a similar GSP hang on an RTX 4090 via a DP KVM. #1392 reports an RTX 4070 hanging in a GSP wait after monitor power cycling. These are reconnect/power-cycle cases, not the same system-resume test. |
+
+## Updates on previously listed reports
+
+- **PR #1359** closed without merging. NVIDIA's [615.78.08 release commit](https://github.com/NVIDIA/open-gpu-kernel-modules/commit/ca2d03e6fafd4d4b56b383497d931c25b283bfcf) includes a similar unplugged-detach change, and [one user confirmed](https://github.com/NVIDIA/open-gpu-kernel-modules/pull/1359#issuecomment-6080680522) their monitor power-cycle problem went away on that release. This is separate from rejecting stale activation during console resume.
+- **Issue #1371** is still open. A [December 5 follow-up](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1371#issuecomment-7438671745) reports S3 hangs on 620.73.04 and 620.85.02 even with a separate patch that defers fbdev restore by three seconds. On 620.85.02 the hotplug probe spent minutes in GSP mode validation while holding DRM locks, without an Xid. Deferring console restore did not prevent that stall. This repo's absent-sink guard is a different change and was not tested there.
+- **Issue #1361** is still open. A [December 4 report](https://github.com/NVIDIA/open-gpu-kernel-modules/issues/1361#issuecomment-7400673675) shows per-head flip timeouts on both suspend entry and exit on 620.85.02. The displays eventually returned; this isn't the persistent no-display failure.
+- The two previously listed NVIDIA forum threads had no new posts since the October check.
+
+## Original comparisons
 
 | Link | Relevance | Difference from this capture |
 |---|---|---|
