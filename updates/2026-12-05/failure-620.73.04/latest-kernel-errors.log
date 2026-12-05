@@ -1,0 +1,230 @@
+[280781.935663] eve kernel:  ? EvoUpdateAndKickOffWithNotifier+0xa1/0x170 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935670] eve kernel:  ? __kmalloc_noprof+0x2ab/0x560
+[280781.935679] eve kernel:  ? nvkms_alloc+0x51/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935688] eve kernel:  ? nvkms_alloc+0x51/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935697] eve kernel:  ? nvInternalAlloc+0x1a/0x40 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935705] eve kernel:  ? _ZN11DisplayPort13ConnectorImpl17notifyDetachBeginEPNS_5GroupE.part.0+0x103/0x260 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935712] eve kernel:  ? _ZN11DisplayPort13ConnectorImpl12dpPreModesetERKNS_18DpPreModesetParamsE+0x13f/0x150 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935720] eve kernel:  ? nvDPPreSetMode+0x14b/0x260 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935727] eve kernel:  ? KickoffModesetUpdateState+0x160/0x2e0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935734] eve kernel:  ? nvSetDispModeEvo+0x3ce7/0x4580 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935741] eve kernel:  ? nvKmsIoctl+0x123/0x300 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935751] eve kernel:  ? down+0x1e/0x70
+[280781.935758] eve kernel:  ? nvkms_ioctl_from_kapi_try_pmlock+0x60/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935765] eve kernel:  ? ApplyModeSetConfig+0x637/0xea0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935773] eve kernel:  ? nv_drm_atomic_apply_modeset_config+0x5af/0x900 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280781.935780] eve kernel:  ? nv_drm_plane_atomic_check+0x150/0x460 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280781.935789] eve kernel:  ? nv_drm_atomic_commit+0xaf/0x3d0 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280781.935796] eve kernel:  ? ApplyModeSetConfig+0x670/0xea0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280781.935806] eve kernel:  ? drm_atomic_commit+0xb1/0xe0
+[280781.935813] eve kernel:  ? __pfx___drm_printfn_info+0x10/0x10
+[280781.935820] eve kernel:  ? drm_client_modeset_commit_atomic+0x25c/0x2d0
+[280781.935827] eve kernel:  ? drm_client_modeset_commit_locked+0x5a/0x170
+[280781.935836] eve kernel:  ? drm_master_internal_acquire+0x1d/0x40
+[280781.935844] eve kernel:  ? drm_client_modeset_commit+0x25/0x40
+[280781.935851] eve kernel:  ? __drm_fb_helper_restore_fbdev_mode_unlocked.part.0+0x92/0xa0
+[280781.935860] eve kernel:  ? drm_fb_helper_set_par+0x55/0x70
+[280781.935868] eve kernel:  ? drm_fb_helper_hotplug_event+0xd6/0x100
+[280781.935875] eve kernel:  ? drm_client_hotplug+0x3d/0x90
+[280781.935885] eve kernel:  ? drm_client_dev_hotplug+0x93/0xc0
+[280781.935892] eve kernel:  ? process_one_work+0x1d3/0x3c0
+[280781.935899] eve kernel:  ? worker_thread+0x1b1/0x310
+[280781.935908] eve kernel:  ? __pfx_worker_thread+0x10/0x10
+[280781.935917] eve kernel:  ? kthread+0xe6/0x120
+[280781.935924] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280781.935931] eve kernel:  ? ret_from_fork+0x2a9/0x340
+[280781.935938] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280781.935945] eve kernel:  ? ret_from_fork_asm+0x1a/0x30
+[280781.935952] eve kernel:  </TASK>
+[280904.814128] eve kernel: INFO: task kworker/4:2:489280 blocked for more than 368 seconds.
+[280904.814254] eve kernel:       Tainted: G        W  OE       7.3.6-arch1-2 #1
+[280904.814269] eve kernel: "echo 0 > /proc/sys/kernel/hung_task_timeout_secs" disables this message.
+[280904.814280] eve kernel: task:kworker/4:2     state:D stack:0     pid:489280 tgid:489280 ppid:2      task_flags:0x4208060 flags:0x00080000
+[280904.814291] eve kernel: Workqueue: events output_poll_execute
+[280904.814299] eve kernel: Call Trace:
+[280904.814310] eve kernel:  <TASK>
+[280904.814317] eve kernel:  __schedule+0x420/0x17b0
+[280904.814326] eve kernel:  ? sock_def_readable+0x43/0xc0
+[280904.814338] eve kernel:  ? __wake_up+0x44/0x60
+[280904.814345] eve kernel:  schedule+0x28/0xa0
+[280904.814355] eve kernel:  schedule_preempt_disabled+0x16/0x30
+[280904.814369] eve kernel:  __mutex_lock.constprop.0+0x3e8/0x950
+[280904.814378] eve kernel:  drm_client_dev_hotplug+0x7a/0xc0
+[280904.814386] eve kernel:  output_poll_execute+0x274/0x360
+[280904.814396] eve kernel:  process_one_work+0x1d3/0x3c0
+[280904.814407] eve kernel:  worker_thread+0x1b1/0x310
+[280904.814414] eve kernel:  ? __pfx_worker_thread+0x10/0x10
+[280904.814422] eve kernel:  kthread+0xe6/0x120
+[280904.814432] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280904.814441] eve kernel:  ret_from_fork+0x2a9/0x340
+[280904.814449] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280904.814458] eve kernel:  ret_from_fork_asm+0x1a/0x30
+[280904.814468] eve kernel:  </TASK>
+[280904.814477] eve kernel: INFO: task kworker/4:2:489280 is blocked on a mutex likely owned by task kworker/4:1:455425.
+[280904.814485] eve kernel: task:kworker/4:1     state:R  running task     stack:0     pid:455425 tgid:455425 ppid:2      task_flags:0x4208060 flags:0x00080000
+[280904.814496] eve kernel: Workqueue: events nv_drm_handle_hotplug_event [nvidia_drm]
+[280904.814504] eve kernel: Call Trace:
+[280904.814511] eve kernel:  <TASK>
+[280904.814517] eve kernel:  ? __schedule+0xfae/0x17b0
+[280904.814526] eve kernel:  ? schedule+0x28/0xa0
+[280904.814533] eve kernel:  ? nvkms_get_usec+0xe/0x30 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814542] eve kernel:  ? nvEvoWaitForCoreNotifier+0xb8/0x140 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814550] eve kernel:  ? EvoUpdateAndKickOffWithNotifier+0xa1/0x170 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814557] eve kernel:  ? __kmalloc_noprof+0x2ab/0x560
+[280904.814567] eve kernel:  ? nvkms_alloc+0x51/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814576] eve kernel:  ? nvkms_alloc+0x51/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814583] eve kernel:  ? nvInternalAlloc+0x1a/0x40 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814594] eve kernel:  ? _ZN11DisplayPort13ConnectorImpl17notifyDetachBeginEPNS_5GroupE.part.0+0x103/0x260 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814602] eve kernel:  ? _ZN11DisplayPort13ConnectorImpl12dpPreModesetERKNS_18DpPreModesetParamsE+0x13f/0x150 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814610] eve kernel:  ? nvDPPreSetMode+0x14b/0x260 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814617] eve kernel:  ? KickoffModesetUpdateState+0x160/0x2e0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814628] eve kernel:  ? nvSetDispModeEvo+0x3ce7/0x4580 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814637] eve kernel:  ? nvKmsIoctl+0x123/0x300 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814645] eve kernel:  ? down+0x1e/0x70
+[280904.814654] eve kernel:  ? nvkms_ioctl_from_kapi_try_pmlock+0x60/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814663] eve kernel:  ? ApplyModeSetConfig+0x637/0xea0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814672] eve kernel:  ? nv_drm_atomic_apply_modeset_config+0x5af/0x900 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280904.814682] eve kernel:  ? nv_drm_plane_atomic_check+0x150/0x460 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280904.814689] eve kernel:  ? nv_drm_atomic_commit+0xaf/0x3d0 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280904.814697] eve kernel:  ? ApplyModeSetConfig+0x670/0xea0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.814705] eve kernel:  ? drm_atomic_commit+0xb1/0xe0
+[280904.814716] eve kernel:  ? __pfx___drm_printfn_info+0x10/0x10
+[280904.814724] eve kernel:  ? drm_client_modeset_commit_atomic+0x25c/0x2d0
+[280904.814732] eve kernel:  ? drm_client_modeset_commit_locked+0x5a/0x170
+[280904.814739] eve kernel:  ? drm_master_internal_acquire+0x1d/0x40
+[280904.814747] eve kernel:  ? drm_client_modeset_commit+0x25/0x40
+[280904.814754] eve kernel:  ? __drm_fb_helper_restore_fbdev_mode_unlocked.part.0+0x92/0xa0
+[280904.814761] eve kernel:  ? drm_fb_helper_set_par+0x55/0x70
+[280904.814771] eve kernel:  ? drm_fb_helper_hotplug_event+0xd6/0x100
+[280904.814782] eve kernel:  ? drm_client_hotplug+0x3d/0x90
+[280904.814790] eve kernel:  ? drm_client_dev_hotplug+0x93/0xc0
+[280904.814797] eve kernel:  ? process_one_work+0x1d3/0x3c0
+[280904.814806] eve kernel:  ? worker_thread+0x1b1/0x310
+[280904.814818] eve kernel:  ? __pfx_worker_thread+0x10/0x10
+[280904.814825] eve kernel:  ? kthread+0xe6/0x120
+[280904.814834] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280904.814842] eve kernel:  ? ret_from_fork+0x2a9/0x340
+[280904.814851] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280904.814858] eve kernel:  ? ret_from_fork_asm+0x1a/0x30
+[280904.814867] eve kernel:  </TASK>
+[280904.814874] eve kernel: INFO: task kworker/0:2:494648 blocked for more than 491 seconds.
+[280904.814884] eve kernel:       Tainted: G        W  OE       7.3.6-arch1-2 #1
+[280904.814893] eve kernel: "echo 0 > /proc/sys/kernel/hung_task_timeout_secs" disables this message.
+[280904.814900] eve kernel: task:kworker/0:2     state:D stack:0     pid:494648 tgid:494648 ppid:2      task_flags:0x4208060 flags:0x00080000
+[280904.814908] eve kernel: Workqueue: events console_callback
+[280904.814916] eve kernel: Call Trace:
+[280904.814925] eve kernel:  <TASK>
+[280904.814933] eve kernel:  __schedule+0x420/0x17b0
+[280904.814941] eve kernel:  ? sched_clock+0x11/0x30
+[280904.814948] eve kernel:  ? update_cfs_rq_load_avg+0x1a/0x240
+[280904.814959] eve kernel:  schedule+0x28/0xa0
+[280904.814983] eve kernel:  schedule_timeout+0xdc/0x120
+[280904.814990] eve kernel:  __down_common+0x101/0x330
+[280904.815005] eve kernel:  down+0x53/0x70
+[280904.815016] eve kernel:  console_lock+0x2f/0x50
+[280904.815037] eve kernel:  console_callback+0x21/0x190
+[280904.815044] eve kernel:  process_one_work+0x1d3/0x3c0
+[280904.815052] eve kernel:  worker_thread+0x1b1/0x310
+[280904.815060] eve kernel:  ? __pfx_worker_thread+0x10/0x10
+[280904.815069] eve kernel:  kthread+0xe6/0x120
+[280904.815076] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280904.815085] eve kernel:  ret_from_fork+0x2a9/0x340
+[280904.815093] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280904.815101] eve kernel:  ret_from_fork_asm+0x1a/0x30
+[280904.815108] eve kernel:  </TASK>
+[280904.815117] eve kernel: INFO: task kworker/0:2:494648 blocked on a semaphore likely last held by task systemd-sleep:506510
+[280904.815128] eve kernel: INFO: task systemd-sleep:506510 blocked for more than 368 seconds.
+[280904.815139] eve kernel:       Tainted: G        W  OE       7.3.6-arch1-2 #1
+[280904.815147] eve kernel: "echo 0 > /proc/sys/kernel/hung_task_timeout_secs" disables this message.
+[280904.815154] eve kernel: task:systemd-sleep   state:D stack:0     pid:506510 tgid:506510 ppid:1      task_flags:0x400100 flags:0x00080801
+[280904.815161] eve kernel: Call Trace:
+[280904.815170] eve kernel:  <TASK>
+[280904.815177] eve kernel:  __schedule+0x420/0x17b0
+[280904.815184] eve kernel:  schedule+0x28/0xa0
+[280904.815191] eve kernel:  schedule_preempt_disabled+0x16/0x30
+[280904.815198] eve kernel:  __mutex_lock.constprop.0+0x3e8/0x950
+[280904.815205] eve kernel:  drm_fb_helper_setcmap+0x7b/0x7d0
+[280904.815212] eve kernel:  ? __mutex_unlock_slowpath.isra.0+0x227/0x270
+[280904.815222] eve kernel:  fb_set_cmap+0x56/0x170
+[280904.815231] eve kernel:  ? con_is_visible+0x32/0x60
+[280904.815239] eve kernel:  ? fbcon_set_palette+0xa5/0x170
+[280904.815246] eve kernel:  fbcon_switch+0x429/0x630
+[280904.815253] eve kernel:  redraw_screen+0x10b/0x2c0
+[280904.815262] eve kernel:  ? down_trylock+0x3a/0x50
+[280904.815270] eve kernel:  drm_fb_helper_set_suspend_unlocked+0xd9/0xe0
+[280904.815277] eve kernel:  nv_drm_suspend_resume+0x123/0x1e0 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280904.815285] eve kernel:  ? up_write+0x4d/0xb0
+[280904.815293] eve kernel:  nv_set_system_power_state.part.0+0x11c/0x610 [nvidia c1a560822db0e54584e09edcacaac21cae11c9b9]
+[280904.815301] eve kernel:  nv_pm_notifier+0x35/0xa0 [nvidia c1a560822db0e54584e09edcacaac21cae11c9b9]
+[280904.815311] eve kernel:  notifier_call_chain+0x70/0x110
+[280904.815319] eve kernel:  ? filesystems_thaw_callback+0x106/0x140
+[280904.815328] eve kernel:  blocking_notifier_call_chain+0x40/0x60
+[280904.815336] eve kernel:  pm_suspend.cold+0x2e3/0x396
+[280904.815345] eve kernel:  state_store+0x84/0x100
+[280904.815354] eve kernel:  kernfs_fop_write_iter+0x16b/0x210
+[280904.815363] eve kernel:  vfs_write+0x281/0x570
+[280904.815372] eve kernel:  ksys_write+0x7b/0x110
+[280904.815380] eve kernel:  do_syscall_64+0xce/0x580
+[280904.815387] eve kernel:  ? __handle_mm_fault+0xbbb/0xf80
+[280904.815399] eve kernel:  ? __x64_sys_openat+0x61/0xa0
+[280904.815407] eve kernel:  ? count_memcg_events+0xc7/0x180
+[280904.815416] eve kernel:  ? handle_mm_fault+0x1b5/0x2e0
+[280904.815423] eve kernel:  ? do_user_addr_fault+0x235/0x760
+[280904.815432] eve kernel:  ? do_syscall_64+0x35/0x580
+[280904.815440] eve kernel:  entry_SYSCALL_64_after_hwframe+0x76/0x7e
+[280904.815449] eve kernel: RIP: 0033:0x7f4632b12af8
+[280904.815458] eve kernel: RSP: 002b:00007ffdbca15350 EFLAGS: 00000246 ORIG_RAX: 0000000000000001
+[280904.815467] eve kernel: RAX: ffffffffffffffda RBX: 0000563e79d523e0 RCX: 00007f4632b12af8
+[280904.815477] eve kernel: RDX: 0000000000000004 RSI: 0000563e79d5e3d0 RDI: 0000000000000007
+[280904.815486] eve kernel: RBP: 00007ffdbca15360 R08: 0000000000000000 R09: 0000000000000000
+[280904.815496] eve kernel: R10: 0000000000000000 R11: 0000000000000246 R12: 0000000000000004
+[280904.815504] eve kernel: R13: 0000000000000004 R14: 0000563e79d5e3d0 R15: 0000000000000000
+[280904.815511] eve kernel:  </TASK>
+[280904.815518] eve kernel: INFO: task systemd-sleep:506510 is blocked on a mutex likely owned by task kworker/4:1:455425.
+[280904.815527] eve kernel: task:kworker/4:1     state:R  running task     stack:0     pid:455425 tgid:455425 ppid:2      task_flags:0x4208060 flags:0x00080000
+[280904.815538] eve kernel: Workqueue: events nv_drm_handle_hotplug_event [nvidia_drm]
+[280904.815545] eve kernel: Call Trace:
+[280904.815552] eve kernel:  <TASK>
+[280904.815562] eve kernel:  ? __schedule+0x172/0x17b0
+[280904.815570] eve kernel:  ? schedule+0x28/0xa0
+[280904.815578] eve kernel:  ? nvkms_get_usec+0xe/0x30 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815587] eve kernel:  ? nvEvoWaitForCoreNotifier+0xb8/0x140 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815595] eve kernel:  ? EvoUpdateAndKickOffWithNotifier+0xa1/0x170 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815602] eve kernel:  ? __kmalloc_noprof+0x2ab/0x560
+[280904.815609] eve kernel:  ? nvkms_alloc+0x51/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815618] eve kernel:  ? nvkms_alloc+0x51/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815627] eve kernel:  ? nvInternalAlloc+0x1a/0x40 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815635] eve kernel:  ? _ZN11DisplayPort13ConnectorImpl17notifyDetachBeginEPNS_5GroupE.part.0+0x103/0x260 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815643] eve kernel:  ? _ZN11DisplayPort13ConnectorImpl12dpPreModesetERKNS_18DpPreModesetParamsE+0x13f/0x150 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815650] eve kernel:  ? nvDPPreSetMode+0x14b/0x260 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815658] eve kernel:  ? KickoffModesetUpdateState+0x160/0x2e0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815665] eve kernel:  ? nvSetDispModeEvo+0x3ce7/0x4580 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815674] eve kernel:  ? nvKmsIoctl+0x123/0x300 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815682] eve kernel:  ? down+0x1e/0x70
+[280904.815689] eve kernel:  ? nvkms_ioctl_from_kapi_try_pmlock+0x60/0xa0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815696] eve kernel:  ? ApplyModeSetConfig+0x637/0xea0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815706] eve kernel:  ? nv_drm_atomic_apply_modeset_config+0x5af/0x900 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280904.815713] eve kernel:  ? nv_drm_plane_atomic_check+0x150/0x460 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280904.815720] eve kernel:  ? nv_drm_atomic_commit+0xaf/0x3d0 [nvidia_drm 1044ae9ffe290956830eca0f11f674fc6d49e196]
+[280904.815728] eve kernel:  ? ApplyModeSetConfig+0x670/0xea0 [nvidia_modeset 092941cdd330ef052e19eb9091b91adc951b5125]
+[280904.815734] eve kernel:  ? drm_atomic_commit+0xb1/0xe0
+[280904.815743] eve kernel:  ? __pfx___drm_printfn_info+0x10/0x10
+[280904.815752] eve kernel:  ? drm_client_modeset_commit_atomic+0x25c/0x2d0
+[280904.815761] eve kernel:  ? drm_client_modeset_commit_locked+0x5a/0x170
+[280904.815769] eve kernel:  ? drm_master_internal_acquire+0x1d/0x40
+[280904.815777] eve kernel:  ? drm_client_modeset_commit+0x25/0x40
+[280904.815784] eve kernel:  ? __drm_fb_helper_restore_fbdev_mode_unlocked.part.0+0x92/0xa0
+[280904.815791] eve kernel:  ? drm_fb_helper_set_par+0x55/0x70
+[280904.815799] eve kernel:  ? drm_fb_helper_hotplug_event+0xd6/0x100
+[280904.815806] eve kernel:  ? drm_client_hotplug+0x3d/0x90
+[280904.815814] eve kernel:  ? drm_client_dev_hotplug+0x93/0xc0
+[280904.815821] eve kernel:  ? process_one_work+0x1d3/0x3c0
+[280904.815828] eve kernel:  ? worker_thread+0x1b1/0x310
+[280904.815837] eve kernel:  ? __pfx_worker_thread+0x10/0x10
+[280904.815846] eve kernel:  ? kthread+0xe6/0x120
+[280904.815854] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280904.815862] eve kernel:  ? ret_from_fork+0x2a9/0x340
+[280904.815872] eve kernel:  ? __pfx_kthread+0x10/0x10
+[280904.815879] eve kernel:  ? ret_from_fork_asm+0x1a/0x30
+[280904.815888] eve kernel:  </TASK>
+[280904.815896] eve kernel: Future hung task reports are suppressed, see sysctl kernel.hung_task_warnings

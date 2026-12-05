@@ -1,0 +1,9 @@
+960:[   32.048010] eve kernel: NVRM: loading NVIDIA UNIX Open Kernel Module for x86_64  620.73.04  Release Build  (root@eve)  
+1047:[205040.458039] eve kernel: PM: suspend entry (s2idle)
+1080:[205053.433013] eve kernel: PM: suspend exit
+1081:[280218.958040] eve kernel: PM: suspend entry (s2idle)
+1114:[280296.590041] eve kernel: nvidia-modeset: WARNING: GPU:0: Lost display notification (0:0x00000000); continuing.
+1118:[280341.594889] eve kernel: NVRM: Xid (PCI:0000:01:00): 119, Timeout after 45s of waiting for RPC response from GPU0 GSP! Expected function 76 (GSP_RM_CONTROL) sequence 325169 (0x730289 0x10).
+1371:[280388.597074] eve kernel: NVRM: Xid (PCI:0000:01:00): 119, Timeout after 45s of waiting for RPC response from GPU0 GSP! Expected function 76 (GSP_RM_CONTROL) sequence 325170 (0x730288 0x3c).
+1375:[280433.716661] eve kernel: NVRM: Xid (PCI:0000:01:00): 119, Timeout after 45s of waiting for RPC response from GPU0 GSP! Expected function 76 (GSP_RM_CONTROL) sequence 325171 (0x730275 0xc).
+1738:[280435.613175] eve kernel: NVRM: Xid (PCI:0000:01:00): 154, GPU recovery action changed from 0x0 (None) to 0x1 (PF FLR)

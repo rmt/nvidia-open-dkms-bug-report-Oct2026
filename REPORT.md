@@ -2,6 +2,8 @@
 
 Prepared 2026-10-09. This is a report draft and experimental patch bundle, not an upstream-approved fix.
 
+Update 2026-12-05: [new failure capture and updated patch analysis](updates/2026-12-05/ANALYSIS.md). The new capture ran 620.73.04 on 7.3.6 with s2idle; a port to official 620.85.02 builds and passes host tests, but has no recorded hardware test yet. The evidence and timings below remain the October investigation, not results from the new driver.
+
 ## Summary
 
 On Arch Linux with NVIDIA open kernel modules 615.71.09, resuming from suspend-to-RAM can leave the DisplayPort monitor dark and the display stack unable to recover. Rebooting was required. Powering the monitor off before resuming reproduced the problem during investigation; earlier suspend/resume attempts sometimes worked.

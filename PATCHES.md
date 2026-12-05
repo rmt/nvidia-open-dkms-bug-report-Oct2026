@@ -1,5 +1,7 @@
 # Patches and source provenance
 
+For 620.85.02, use the [December standalone patch](updates/2026-12-05/patch-620.85.02/dp-resume-620.85.02.patch) and its [instructions](updates/2026-12-05/patch-620.85.02/README.txt). It targets official commit `f6913565e860631c94879f463d0f3e0a7e7da9e2` and excludes the extensive October diagnostics. The remainder of this page documents the preserved 615.71.09 patch series.
+
 ## Two equivalent ways to obtain the tested source
 
 | File | Base | Purpose |

@@ -1,0 +1,5 @@
+nvidia-open-dkms 620.85.02-1
+nvidia-utils 620.85.02-1
+linux 7.3.6.arch1-2
+systemd 262.2-1
+mangowm 0.19.9-1

@@ -1,0 +1,4 @@
+    PID     TID    PPID STAT WCHAN                                    COMMAND
+      1       1       0 Ss   do_wait                                  codex
+      2       2       1 S    do_wait                                  bash
+      3       3       2 R    -                                        ps

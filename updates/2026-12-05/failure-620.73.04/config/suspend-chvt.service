@@ -1,0 +1,11 @@
+[Unit]
+Description=Switch to TTY2 before suspend
+Before=systemd-suspend.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/chvt 2
+ExecStartPost=/usr/bin/sleep 1
+
+[Install]
+WantedBy=systemd-suspend.service

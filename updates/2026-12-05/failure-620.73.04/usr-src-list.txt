@@ -1,0 +1,8 @@
+cef
+debug
+linux
+linux-lts
+nvidia-620.85.02
+scap-9.1.0
+v4l2loopback-0.15.4
+wireguard-1.0.20210424
